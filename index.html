@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f5fa" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="此刻" />
+    <title>此刻</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="phone-shell">
+      <main class="app-view" id="app">
+        <section class="screen screen-home is-active" data-screen="home" aria-label="首页">
+          <div class="home-bg"></div>
+          <div class="status-bar status-dark">
+            <span id="statusTime">23:38</span>
+            <div class="status-icons" aria-hidden="true">
+              <span class="signal"></span>
+              <span class="wifi"></span>
+              <span class="battery">36</span>
+            </div>
+          </div>
+          <div class="home-content">
+            <p class="date-line" id="todayLabel">06月27日 星期六</p>
+            <h1>此刻，说你想说的话～</h1>
+            <button class="home-input" id="openComposer" type="button">
+              <span class="caret"></span>
+              <span>我想说...</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="screen screen-profile" data-screen="profile" aria-label="我的发布">
+          <div class="profile-hero">
+            <div class="status-bar status-light">
+              <span id="profileStatusTime">16:11</span>
+              <div class="status-icons" aria-hidden="true">
+                <span class="signal light"></span>
+                <span class="network">5G</span>
+                <span class="battery light"></span>
+              </div>
+            </div>
+          </div>
+          <div class="profile-main">
+            <button class="avatar-button" id="avatarButton" type="button" aria-label="更换头像">
+              <img id="avatarImage" alt="" />
+              <span id="avatarInitial">L</span>
+            </button>
+            <input id="avatarInput" class="visually-hidden" type="file" accept="image/*" />
+            <button class="nickname" id="editName" type="button">Lexie</button>
+
+            <section class="album-card" aria-label="相册">
+              <h2>相册</h2>
+              <div class="album-strip" id="albumStrip"></div>
+            </section>
+
+            <section class="posts" id="postsList" aria-label="发布内容"></section>
+          </div>
+        </section>
+
+        <nav class="tabbar" aria-label="底部导航">
+          <button class="tab is-active" data-tab="home" type="button" aria-label="首页">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.7 12 3l9 7.7v9.6a.7.7 0 0 1-.7.7h-5.1v-6.2H8.8V21H3.7a.7.7 0 0 1-.7-.7v-9.6Z"/></svg>
+          </button>
+          <button class="tab" data-tab="profile" type="button" aria-label="我的">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.2a4.7 4.7 0 1 0 0-9.4 4.7 4.7 0 0 0 0 9.4ZM4.4 21.2c.7-4.1 3.6-6.5 7.6-6.5s6.9 2.4 7.6 6.5H4.4Z"/></svg>
+          </button>
+        </nav>
+
+        <section class="composer" id="composer" aria-label="发布内容" aria-hidden="true">
+          <div class="composer-top">
+            <button class="round-button" id="closeComposer" type="button" aria-label="关闭">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+            </button>
+            <button class="publish-button" id="publishButton" type="button" disabled>发布</button>
+          </div>
+          <div class="composer-body">
+            <label class="text-wrap">
+              <span class="caret"></span>
+              <textarea id="postText" placeholder="我想说..." maxlength="2000"></textarea>
+            </label>
+            <div class="image-picker">
+              <button class="add-image" id="pickImages" type="button" aria-label="上传图片">
+                <span></span>
+              </button>
+              <div class="preview-grid" id="previewGrid"></div>
+            </div>
+            <input id="imageInput" class="visually-hidden" type="file" accept="image/*" multiple />
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="postTemplate">
+      <article class="post-card">
+        <div class="post-head">
+          <time></time>
+          <button class="more-button" type="button" aria-label="删除这条发布">•••</button>
+        </div>
+        <p class="post-text"></p>
+        <div class="post-images"></div>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
