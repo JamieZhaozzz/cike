@@ -13,6 +13,7 @@
 		111111111111111111111104 /* ImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 111111111111111111111004 /* ImagePicker.swift */; };
 		111111111111111111111105 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 111111111111111111111005 /* RootView.swift */; };
 		111111111111111111111106 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 111111111111111111111006 /* Assets.xcassets */; };
+		111111111111111111111108 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 111111111111111111111008 /* LaunchScreen.storyboard */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -23,6 +24,7 @@
 		111111111111111111111005 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		111111111111111111111006 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		111111111111111111111007 /* Cike.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Cike.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		111111111111111111111008 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -53,6 +55,7 @@
 				111111111111111111111003 /* MomentStore.swift */,
 				111111111111111111111004 /* ImagePicker.swift */,
 				111111111111111111111006 /* Assets.xcassets */,
+				111111111111111111111008 /* LaunchScreen.storyboard */,
 			);
 			path = Cike;
 			sourceTree = "<group>";
@@ -102,10 +105,10 @@
 			};
 			buildConfigurationList = 111111111111111111111901 /* Build configuration list for PBXProject "Cike" */;
 			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = zh-Hans;
+			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				zh-Hans,
+				"zh-Hans",
 				en,
 			);
 			mainGroup = 111111111111111111111301;
@@ -124,6 +127,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				111111111111111111111106 /* Assets.xcassets in Resources */,
+				111111111111111111111108 /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -267,10 +271,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 4DMF5V8N83;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "此刻";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jamie.cike;
@@ -290,10 +295,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 4DMF5V8N83;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "此刻";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jamie.cike;
@@ -309,20 +315,20 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		111111111111111111111901 /* Build configuration list for PBXProject "Cike" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				111111111111111111112001 /* Debug */,
-				111111111111111111112002 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		111111111111111111111701 /* Build configuration list for PBXNativeTarget "Cike" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				111111111111111111112101 /* Debug */,
 				111111111111111111112102 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		111111111111111111111901 /* Build configuration list for PBXProject "Cike" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				111111111111111111112001 /* Debug */,
+				111111111111111111112002 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

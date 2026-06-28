@@ -4,67 +4,179 @@ struct RootView: View {
     @EnvironmentObject private var store: MomentStore
     @State private var selectedTab: AppTab = .home
     @State private var isComposing = false
+    @State private var showPublishedToast = false
+    @State private var publishedToastTask: Task<Void, Never>?
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            Group {
-                switch selectedTab {
-                case .home:
-                    HomeView {
-                        isComposing = true
+        GeometryReader { proxy in
+            ZStack(alignment: .bottom) {
+                Color.cikePage
+                    .ignoresSafeArea()
+
+                Group {
+                    switch selectedTab {
+                    case .home:
+                        HomeView {
+                            isComposing = true
+                        }
+                    case .profile:
+                        ProfileView()
                     }
-                case .profile:
-                    ProfileView()
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                if showPublishedToast {
+                    ToastView(message: "已发布")
+                        .padding(.bottom, 96)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            TabBar(selectedTab: $selectedTab)
-        }
-        .ignoresSafeArea(.keyboard, edges: .bottom)
-        .fullScreenCover(isPresented: $isComposing) {
-            ComposerView {
-                selectedTab = .profile
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                TabBar(selectedTab: $selectedTab, bottomSafeArea: proxy.safeAreaInsets.bottom)
             }
         }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .animation(.spring(response: 0.28, dampingFraction: 0.9), value: showPublishedToast)
+        .fullScreenCover(isPresented: $isComposing) {
+            ComposerView {
+                selectedTab = .home
+                showPublishSuccess()
+            }
+        }
+    }
+
+    private func showPublishSuccess() {
+        publishedToastTask?.cancel()
+        showPublishedToast = true
+        publishedToastTask = Task { @MainActor in
+            do {
+                try await Task.sleep(for: .seconds(1.6))
+                showPublishedToast = false
+            } catch {}
+        }
+    }
+}
+
+private struct ToastView: View {
+    var message: String
+
+    var body: some View {
+        Text(message)
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(Color.white)
+            .padding(.horizontal, 18)
+            .frame(height: 42)
+            .background(Color.black.opacity(0.78))
+            .clipShape(Capsule())
+            .shadow(color: Color.black.opacity(0.18), radius: 14, y: 8)
     }
 }
 
 private struct TabBar: View {
     @Binding var selectedTab: AppTab
+    var bottomSafeArea: CGFloat
+
+    private let activeAreaHeight: CGFloat = 25
+    private let iconSize: CGFloat = 28
+    private let iconLineWidth: CGFloat = 2.0
+    private let minimumTapArea: CGFloat = 38
+    private let selectedColor = Color.black
+    private let inactiveColor = Color(red: 0.58, green: 0.58, blue: 0.6)
+
+    private var containerHeight: CGFloat {
+        activeAreaHeight + bottomSafeArea
+    }
 
     var body: some View {
-        HStack {
-            Button {
-                selectedTab = .home
-            } label: {
-                Image(systemName: "house")
-                    .font(.system(size: 31, weight: .regular))
-                    .symbolVariant(selectedTab == .home ? .fill : .none)
-                    .frame(width: 72, height: 56)
-            }
+        VStack(spacing: 0) {
+            HStack {
+                tabButton(isSelected: selectedTab == .home) {
+                    selectedTab = .home
+                } icon: {
+                    HomeTabIcon()
+                }
 
-            Spacer()
+                Spacer()
 
-            Button {
-                selectedTab = .profile
-            } label: {
-                Image(systemName: "person")
-                    .font(.system(size: 31, weight: .regular))
-                    .symbolVariant(selectedTab == .profile ? .fill : .none)
-                    .frame(width: 72, height: 56)
+                tabButton(isSelected: selectedTab == .profile) {
+                    selectedTab = .profile
+                } icon: {
+                    ProfileTabIcon()
+                }
             }
+            .padding(.horizontal, 46)
+            .frame(maxWidth: .infinity)
+            .frame(height: activeAreaHeight)
+
+            Color.clear
+                .frame(height: bottomSafeArea)
         }
-        .foregroundStyle(Color.cikeInk)
-        .padding(.horizontal, 46)
-        .padding(.top, 7)
-        .padding(.bottom, 4)
+        .frame(maxWidth: .infinity)
+        .frame(height: containerHeight)
         .background(.ultraThinMaterial)
         .overlay(alignment: .top) {
             Rectangle()
                 .fill(Color.black.opacity(0.1))
                 .frame(height: 0.5)
         }
+    }
+
+    private func tabButton<Icon: Shape>(
+        isSelected: Bool,
+        action: @escaping () -> Void,
+        @ViewBuilder icon: () -> Icon
+    ) -> some View {
+        Button(action: action) {
+            icon()
+                .stroke(
+                    isSelected ? selectedColor : inactiveColor,
+                    style: StrokeStyle(lineWidth: iconLineWidth, lineCap: .round, lineJoin: .round)
+                )
+                .frame(width: iconSize, height: iconSize)
+                .offset(y: 12)
+                .frame(width: minimumTapArea, height: minimumTapArea)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .frame(width: 72, height: activeAreaHeight)
+    }
+}
+
+private struct HomeTabIcon: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width
+        let h = rect.height
+
+        var path = Path()
+        path.move(to: CGPoint(x: 0.12 * w, y: 0.48 * h))
+        path.addLine(to: CGPoint(x: 0.5 * w, y: 0.12 * h))
+        path.addLine(to: CGPoint(x: 0.88 * w, y: 0.48 * h))
+        path.addLine(to: CGPoint(x: 0.88 * w, y: 0.86 * h))
+        path.addLine(to: CGPoint(x: 0.64 * w, y: 0.86 * h))
+        path.addLine(to: CGPoint(x: 0.64 * w, y: 0.62 * h))
+        path.addQuadCurve(to: CGPoint(x: 0.36 * w, y: 0.62 * h), control: CGPoint(x: 0.5 * w, y: 0.48 * h))
+        path.addLine(to: CGPoint(x: 0.36 * w, y: 0.86 * h))
+        path.addLine(to: CGPoint(x: 0.12 * w, y: 0.86 * h))
+        path.closeSubpath()
+        return path
+    }
+}
+
+private struct ProfileTabIcon: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width
+        let h = rect.height
+
+        var path = Path()
+        path.addEllipse(in: CGRect(x: 0.34 * w, y: 0.1 * h, width: 0.32 * w, height: 0.32 * h))
+        path.move(to: CGPoint(x: 0.14 * w, y: 0.88 * h))
+        path.addLine(to: CGPoint(x: 0.86 * w, y: 0.88 * h))
+        path.addCurve(
+            to: CGPoint(x: 0.14 * w, y: 0.88 * h),
+            control1: CGPoint(x: 0.86 * w, y: 0.58 * h),
+            control2: CGPoint(x: 0.14 * w, y: 0.58 * h)
+        )
+        return path
     }
 }
 
@@ -147,47 +259,18 @@ struct ComposerView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Button {
-                    dismiss()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 20, weight: .medium))
-                        .foregroundStyle(Color.cikeInk)
-                        .frame(width: 38, height: 38)
-                        .background(Color(red: 0.95, green: 0.95, blue: 0.96))
-                        .clipShape(Circle())
-                }
+        ZStack(alignment: .top) {
+            Color.white
+                .ignoresSafeArea()
 
-                Spacer()
-
-                Button {
-                    store.addMoment(text: text, images: images)
-                    dismiss()
-                    onPublish()
-                } label: {
-                    Text("发布")
-                        .font(.system(size: 18, weight: .heavy))
-                        .foregroundStyle(canPublish ? Color.white : Color(red: 0.56, green: 0.57, blue: 0.6))
-                        .padding(.horizontal, 17)
-                        .frame(height: 38)
-                        .background(canPublish ? Color.cikePink : Color(red: 0.94, green: 0.94, blue: 0.95))
-                        .clipShape(Capsule())
-                }
-                .disabled(!canPublish)
-            }
-            .padding(.horizontal, 26)
-            .padding(.top, 22)
-
-            VStack(alignment: .leading, spacing: 38) {
+            VStack(spacing: 0) {
                 HStack(alignment: .top, spacing: 5) {
                     Caret()
                     TextEditor(text: $text)
                         .focused($isFocused)
                         .scrollContentBackground(.hidden)
                         .font(.system(size: 20))
-                        .frame(minHeight: 125)
+                        .frame(minHeight: 220)
                         .overlay(alignment: .topLeading) {
                             if text.isEmpty {
                                 Text("我想说...")
@@ -195,59 +278,109 @@ struct ComposerView: View {
                                     .font(.system(size: 20))
                                     .padding(.top, 8)
                                     .padding(.leading, 5)
-                                    .allowsHitTesting(false)
+                                .allowsHitTesting(false)
                             }
                         }
                 }
+                .padding(.horizontal, 28)
+                .padding(.top, 310)
 
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 106), spacing: 10)], alignment: .leading, spacing: 10) {
-                    Button {
-                        showPicker = true
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(.system(size: 44, weight: .ultraLight))
-                            .foregroundStyle(Color(red: 0.54, green: 0.55, blue: 0.58))
-                            .frame(width: 106, height: 106)
-                            .background(Color(red: 0.96, green: 0.96, blue: 0.97))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
-                    .buttonStyle(.plain)
-
-                    ForEach(Array(images.enumerated()), id: \.offset) { index, image in
-                        ZStack(alignment: .topTrailing) {
-                            Image(uiImage: image)
-                                .resizable()
-                                .scaledToFill()
-                                .frame(width: 106, height: 106)
-                                .clipShape(RoundedRectangle(cornerRadius: 10))
-
-                            Button {
-                                images.remove(at: index)
-                            } label: {
-                                Image(systemName: "xmark")
-                                    .font(.system(size: 12, weight: .bold))
-                                    .foregroundStyle(Color.white)
-                                    .frame(width: 24, height: 24)
-                                    .background(Color.black.opacity(0.48))
-                                    .clipShape(Circle())
-                            }
-                            .padding(5)
-                        }
-                    }
-                }
+                Spacer(minLength: 0)
             }
-            .padding(.horizontal, 28)
-            .padding(.top, 250)
+            .ignoresSafeArea(.container, edges: .top)
+            .ignoresSafeArea(.keyboard, edges: .bottom)
 
-            Spacer()
+            composerHeader
         }
-        .background(Color.white)
+        .ignoresSafeArea(.container, edges: .top)
+        .statusBarHidden(true)
         .onAppear { isFocused = true }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            imageTray
+        }
         .sheet(isPresented: $showPicker) {
             ImagePicker(selectionLimit: max(1, 9 - images.count)) { picked in
                 images.append(contentsOf: picked.prefix(9 - images.count))
             }
         }
+    }
+
+    private var composerHeader: some View {
+        HStack {
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(Color.cikeInk)
+                    .frame(width: 38, height: 38)
+                    .background(Color(red: 0.95, green: 0.95, blue: 0.96))
+                    .clipShape(Circle())
+            }
+
+            Spacer()
+
+            Button {
+                store.addMoment(text: text, images: images)
+                dismiss()
+                onPublish()
+            } label: {
+                Text("发布")
+                    .font(.system(size: 18, weight: .heavy))
+                    .foregroundStyle(canPublish ? Color.white : Color(red: 0.56, green: 0.57, blue: 0.6))
+                    .padding(.horizontal, 17)
+                    .frame(height: 38)
+                    .background(canPublish ? Color.cikePink : Color(red: 0.94, green: 0.94, blue: 0.95))
+                    .clipShape(Capsule())
+            }
+            .disabled(!canPublish)
+        }
+        .padding(.horizontal, 26)
+        .padding(.top, 22)
+        .frame(maxWidth: .infinity, alignment: .top)
+    }
+
+    private var imageTray: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                Button {
+                    showPicker = true
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 44, weight: .ultraLight))
+                        .foregroundStyle(Color(red: 0.54, green: 0.55, blue: 0.58))
+                        .frame(width: 106, height: 106)
+                        .background(Color(red: 0.96, green: 0.96, blue: 0.97))
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+                .buttonStyle(.plain)
+
+                ForEach(Array(images.enumerated()), id: \.offset) { index, image in
+                    ZStack(alignment: .topTrailing) {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 106, height: 106)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                        Button {
+                            images.remove(at: index)
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(Color.white)
+                                .frame(width: 24, height: 24)
+                                .background(Color.black.opacity(0.48))
+                                .clipShape(Circle())
+                        }
+                        .padding(5)
+                    }
+                }
+            }
+            .padding(.horizontal, 28)
+            .padding(.vertical, 8)
+        }
+        .background(Color.white)
     }
 }
 
@@ -266,29 +399,32 @@ struct ProfileView: View {
                     Button {
                         showAvatarPicker = true
                     } label: {
-                        AvatarView(size: 92)
-                            .offset(y: -46)
+                        AvatarView(size: ProfileLayout.avatarSize)
+                            .offset(y: -ProfileLayout.avatarOverlap)
                     }
                     .buttonStyle(.plain)
-                    .frame(height: 46)
+                    .frame(height: ProfileLayout.avatarOverlap)
 
                     Button {
                         draftName = store.profile.name
                         editingName = true
                     } label: {
                         Text(store.profile.name)
-                            .font(.system(size: 31, weight: .heavy))
+                            .font(.system(size: 30, weight: .heavy))
                             .foregroundStyle(Color.cikeInk)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
+                            .frame(maxWidth: .infinity)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .padding(.top, 28)
-                    .padding(.bottom, 188)
+                    .padding(.top, 27)
+                    .padding(.horizontal, ProfileLayout.horizontalPadding)
+                    .padding(.bottom, ProfileLayout.nameToAlbumSpacing)
 
                     AlbumCard()
-                        .padding(.horizontal, 18)
-                        .padding(.bottom, 24)
+                        .padding(.horizontal, ProfileLayout.horizontalPadding)
+                        .padding(.bottom, ProfileLayout.cardSpacing)
 
                     LazyVStack(spacing: 18) {
                         if store.moments.isEmpty {
@@ -296,16 +432,16 @@ struct ProfileView: View {
                                 .font(.system(size: 16))
                                 .foregroundStyle(Color.cikeMuted)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(20)
-                                .background(Color.white.opacity(0.94))
-                                .clipShape(RoundedRectangle(cornerRadius: 26))
+                                .padding(ProfileLayout.cardPadding)
+                                .background(Color.white)
+                                .clipShape(RoundedRectangle(cornerRadius: ProfileLayout.cardRadius))
                         } else {
                             ForEach(store.moments) { moment in
                                 PostCard(moment: moment)
                             }
                         }
                     }
-                    .padding(.horizontal, 18)
+                    .padding(.horizontal, ProfileLayout.horizontalPadding)
                     .padding(.bottom, 104)
                 }
                 .background(Color.cikePage)
@@ -331,6 +467,16 @@ struct ProfileView: View {
             }
         }
     }
+}
+
+private enum ProfileLayout {
+    static let horizontalPadding: CGFloat = 18
+    static let cardPadding: CGFloat = 18
+    static let cardRadius: CGFloat = 26
+    static let cardSpacing: CGFloat = 24
+    static let avatarSize: CGFloat = 92
+    static let avatarOverlap: CGFloat = 46
+    static let nameToAlbumSpacing: CGFloat = 188
 }
 
 private struct ProfileHero: View {
@@ -397,11 +543,13 @@ private struct AvatarView: View {
 
 private struct AlbumCard: View {
     @EnvironmentObject private var store: MomentStore
+    private let slots = Array(0..<4)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("相册")
                 .font(.system(size: 22, weight: .heavy))
+                .foregroundStyle(Color(red: 0.18, green: 0.19, blue: 0.21))
 
             if store.allImageNames.isEmpty {
                 Text("上传过的图片会出现在这里")
@@ -410,30 +558,46 @@ private struct AlbumCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 HStack(spacing: 6) {
-                    ForEach(Array(store.allImageNames.prefix(4).enumerated()), id: \.offset) { index, name in
-                        ZStack {
-                            StoredImage(name: name)
-                                .scaledToFill()
-                                .frame(maxWidth: .infinity)
-                                .aspectRatio(1, contentMode: .fit)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-
-                            if index == 3 && store.allImageNames.count > 4 {
-                                Color.black.opacity(0.38)
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                                Text("+\(store.allImageNames.count - 3)")
-                                    .font(.system(size: 23, weight: .bold))
-                                    .foregroundStyle(Color.white)
-                            }
-                        }
+                    ForEach(slots, id: \.self) { index in
+                        AlbumThumbnail(
+                            name: store.allImageNames.indices.contains(index) ? store.allImageNames[index] : nil,
+                            overflowCount: index == 3 && store.allImageNames.count > 4 ? store.allImageNames.count - 3 : nil
+                        )
                     }
                 }
             }
         }
-        .padding(18)
-        .background(Color.white.opacity(0.94))
-        .clipShape(RoundedRectangle(cornerRadius: 26))
-        .shadow(color: Color.black.opacity(0.04), radius: 20, y: 12)
+        .padding(ProfileLayout.cardPadding)
+        .background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: ProfileLayout.cardRadius))
+        .shadow(color: Color.black.opacity(0.035), radius: 18, y: 10)
+    }
+}
+
+private struct AlbumThumbnail: View {
+    var name: String?
+    var overflowCount: Int?
+
+    var body: some View {
+        ZStack {
+            if let name {
+                StoredImage(name: name)
+                    .scaledToFill()
+            } else {
+                Color(red: 0.94, green: 0.94, blue: 0.96)
+            }
+
+            if let overflowCount {
+                Color.black.opacity(0.38)
+                Text("+\(overflowCount)")
+                    .font(.system(size: 23, weight: .bold))
+                    .foregroundStyle(Color.white)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .aspectRatio(1, contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipped()
     }
 }
 
@@ -464,7 +628,7 @@ private struct PostCard: View {
             if !moment.text.isEmpty {
                 Text(moment.text)
                     .font(.system(size: 20))
-                    .lineSpacing(5)
+                    .lineSpacing(6)
                     .foregroundStyle(Color(red: 0.2, green: 0.21, blue: 0.24))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -481,15 +645,16 @@ private struct PostCard: View {
                             .frame(maxWidth: .infinity)
                             .aspectRatio(moment.imageNames.count == 1 ? 1.45 : 1, contentMode: .fit)
                             .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .clipped()
                     }
                 }
                 .padding(.top, 4)
             }
         }
-        .padding(18)
-        .background(Color.white.opacity(0.94))
-        .clipShape(RoundedRectangle(cornerRadius: 26))
-        .shadow(color: Color.black.opacity(0.04), radius: 20, y: 12)
+        .padding(ProfileLayout.cardPadding)
+        .background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: ProfileLayout.cardRadius))
+        .shadow(color: Color.black.opacity(0.035), radius: 18, y: 10)
         .confirmationDialog("删除这条发布？", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("删除", role: .destructive) {
                 store.deleteMoment(moment)

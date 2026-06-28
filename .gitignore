@@ -1,3 +1,6 @@
 .DS_Store
+.DerivedData/
 CikeIOS/build/
 CikeIOS/DerivedData/
+CikeIOS/Cike.xcodeproj/project.xcworkspace/xcuserdata/
+CikeIOS/Cike.xcodeproj/xcuserdata/
